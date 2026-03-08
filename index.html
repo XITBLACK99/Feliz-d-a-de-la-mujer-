@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Para Sofía - 8 de Marzo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@1,700&family=Great+Vibes&display=swap');
+
+:root {
+  --gold: #d4af37;
+  --bg-pink: #fdf2f8;
+  --purple-text: #4c1d95;
+  --rose-pink: #db2777;
+  --parchment: #fffdf5; 
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: radial-gradient(circle, #fff0f6 0%, #fbcfe8 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: 'Playfair Display', serif;
+}
+
+/* --- SOBRE DINÁMICO --- */
+.envelope-wrapper {
+  position: absolute;
+  cursor: pointer;
+  z-index: 100;
+  transition: all 0.8s ease;
+  text-align: center;
+}
+
+.envelope {
+  font-size: 150px;
+  filter: drop-shadow(0 15px 25px rgba(211, 47, 47, 0.2));
+  animation: float 3s infinite ease-in-out;
+}
+
+.envelope-text {
+  font-family: 'Dancing Script', cursive;
+  color: var(--rose-pink);
+  font-size: 1.8rem;
+  margin-top: -10px;
+}
+
+/* --- CARTA --- */
+.main-container {
+  width: min(400px, 92vw);
+  max-height: 80vh;
+  background: linear-gradient(135deg, var(--parchment) 0%, #ffffff 50%, var(--parchment) 100%);
+  padding: 45px 25px;
+  position: relative;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 40px rgba(212, 175, 55, 0.4), inset 0 0 20px rgba(212, 175, 55, 0.1);
+  z-index: 50;
+  text-align: center;
+  border-radius: 15px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  opacity: 0;
+  transform: scale(0.5) translateY(100px);
+  pointer-events: none;
+  transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.main-container::-webkit-scrollbar { display: none; }
+
+/* --- ESTADO ABIERTO --- */
+.opened .envelope-wrapper {
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opened .main-container {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: all;
+}
+
+.header-date {
+  font-family: 'Great Vibes', cursive;
+  font-size: 4.2rem;
+  color: var(--purple-text);
+  margin-bottom: 25px;
+}
+
+.phrase {
+  font-size: 1.4rem;
+  color: var(--purple-text);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.6;
+  margin: 15px 0;
+}
+
+.divider {
+  width: 150px;
+  height: 2px;
+  margin: 10px auto;
+  background: radial-gradient(circle, var(--gold) 1.5px, transparent 2px);
+  background-size: 20px 20px;
+  opacity: 0;
+}
+
+.divider.show { opacity: 0.8; transition: opacity 1s; }
+
+.final-text {
+  font-family: 'Dancing Script', cursive;
+  font-size: 2.8rem;
+  color: var(--rose-pink);
+  margin-top: 25px;
+  opacity: 0;
+}
+
+.final-text.animate {
+  opacity: 1;
+  animation: pulse 2.5s infinite;
+}
+
+/* --- LLUVIA --- */
+.element {
+  position: absolute;
+  top: -10%;
+  z-index: 9999;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+</style>
+</head>
+<body id="body">
+
+  <audio id="myAudio" loop>
+    <source src="TikVid.io_73348.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="envelope-wrapper" id="envelope" onclick="openLetter()">
+    <div class="envelope">💌</div>
+    <p class="envelope-text">Toca para abrir, Sofía...</p>
+  </div>
+
+  <div class="main-container" id="letter">
+    <h1 class="header-date">8 de Marzo</h1>
+    <div class="phrase-container">
+      <p id="p1" class="phrase"></p>
+      <div id="d1" class="divider"></div>
+      <p id="p2" class="phrase"></p>
+      <div id="d2" class="divider"></div>
+      <p id="p3" class="phrase"></p>
+      <p id="final" class="final-text">Feliz Día de la Mujer</p>
+    </div>
+  </div>
+
+  <script>
+    const phrases = [
+      { id: 'p1', text: "Para la mujer que con su inteligencia, empatía y determinación reescribe el mundo cada día, convirtiendo obstáculos en puentes hacia el futuro.", divider: 'd1' },
+      { id: 'p2', text: "Tu valentía no solo inspira, sino que sostiene los sueños de quienes te rodean, demostrando que la verdadera fuerza reside en la autenticidad y el corazón.", divider: 'd2' },
+      { id: 'p3', text: "Que hoy y siempre reconozcas la maravillosa obra de arte que eres, dueña absoluta de tu propia historia, tu tiempo y tu destino." }
+    ];
+
+    function openLetter() {
+      // Iniciar música
+      const audio = document.getElementById('myAudio');
+      audio.play().catch(error => console.log("El navegador bloqueó el auto-play inicial:", error));
+      
+      // Animación de apertura
+      document.getElementById('body').classList.add('opened');
+      
+      // Iniciar escritura
+      setTimeout(startHomenaje, 1200);
+    }
+
+    async function typeWriter(elementId, text) {
+      const el = document.getElementById(elementId);
+      for (let i = 0; i < text.length; i++) {
+        el.innerHTML += text.charAt(i);
+        const container = document.getElementById('letter');
+        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        await new Promise(res => setTimeout(res, 50)); 
+      }
+    }
+
+    async function startHomenaje() {
+      for (const item of phrases) {
+        await typeWriter(item.id, item.text);
+        if (item.divider) {
+          document.getElementById(item.divider).classList.add('show');
+          await new Promise(res => setTimeout(res, 800));
+        }
+      }
+      document.getElementById('final').classList.add('animate');
+    }
+
+    const symbols = ['🌸', '✨', '🌹', '💖', '👑', '💗'];
+    function createRain() {
+      const element = document.createElement('div');
+      element.className = 'element';
+      element.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+      element.style.left = Math.random() * 100 + 'vw';
+      element.style.fontSize = Math.random() * 20 + 15 + 'px';
+      const duration = Math.random() * 3 + 4;
+      element.style.animationDuration = duration + 's';
+      document.body.appendChild(element);
+      setTimeout(() => element.remove(), duration * 1000);
+    }
+
+    setInterval(createRain, 300);
+  </script>
+</body>
+</html>
